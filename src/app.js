@@ -8,6 +8,8 @@ import categoryRoutes from "./module/category/route.js";
 import areaRoutes from "./module/area/route.js";
 import recyclingCenterRoutes from "./module/recyclingCenter/route.js";
 import operatorRoutes from "./module/operator/route.js";
+import notificationRoutes from "./module/notification/route.js";
+import requestRoutes from "./module/request/route.js";
 
 const app = express();
 
@@ -53,6 +55,8 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/areas", areaRoutes);
 app.use("/api/recycling-centers", recyclingCenterRoutes);
 app.use("/api/operators", operatorRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/requests", requestRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
