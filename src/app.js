@@ -12,23 +12,26 @@ import notificationRoutes from "./module/notification/route.js";
 import requestRoutes from "./module/request/route.js";
 import paymentRoutes from "./module/payment/route.js";
 import analyticsRoutes from "./module/analytics/route.js";
+import aiRoutes from "./module/ai/route.js";
 
 const app = express();
 
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
-  .split(",")
-  .map((origin) => origin.trim().replace(/\/+$/, ""))
-  .filter(Boolean);
+function getAllowedOrigins() {
+  return (process.env.CLIENT_URL || "http://localhost:3000")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+}
 
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
       const normalized = origin.replace(/\/+$/, "");
-      if (allowedOrigins.includes(normalized)) {
+      if (getAllowedOrigins().includes(normalized)) {
         return callback(null, true);
       }
-      return callback(new Error("Not allowed by CORS"));
+      return callback(null, false);
     },
     credentials: true,
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -61,6 +64,7 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/requests", requestRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/ai", aiRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
