@@ -1,0 +1,41 @@
+{
+  "name": "ecoloop-server",
+  "version": "1.0.0",
+  "description": "EcoLoop Smart Waste Collection & Recycling Platform - Modular Express API",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "lint": "eslint .",
+    "seed": "node src/scripts/seed.js"
+  },
+  "keywords": [
+    "ecoloop",
+    "waste-management",
+    "recycling",
+    "express",
+    "mongodb",
+    "mongoose"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cloudinary": "^2.7.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "jose": "^6.0.11",
+    "mongoose": "^8.14.1",
+    "multer": "^2.0.1",
+    "stripe": "^18.1.0",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.26.0",
+    "eslint": "^9.26.0",
+    "eslint-plugin-import": "^2.31.0",
+    "globals": "^16.0.0",
+    "nodemon": "^3.1.10"
+  }
+}
