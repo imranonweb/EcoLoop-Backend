@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { databaseMiddleware } from "./middleware/databaseMiddleware.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import profileRoutes from "./module/profile/route.js";
 
 const app = express();
 
@@ -40,7 +41,8 @@ app.get("/", (req, res) => {
 // Ensure MongoDB is connected before module routes execute
 app.use("/api", databaseMiddleware);
 
-// Module routes will be mounted here phase by phase
+// Mount module routes
+app.use("/api/profile", profileRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
