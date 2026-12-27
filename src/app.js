@@ -3,6 +3,11 @@ import cors from "cors";
 import { databaseMiddleware } from "./middleware/databaseMiddleware.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import profileRoutes from "./module/profile/route.js";
+import uploadRoutes from "./module/upload/route.js";
+import categoryRoutes from "./module/category/route.js";
+import areaRoutes from "./module/area/route.js";
+import recyclingCenterRoutes from "./module/recyclingCenter/route.js";
+import operatorRoutes from "./module/operator/route.js";
 
 const app = express();
 
@@ -43,6 +48,11 @@ app.use("/api", databaseMiddleware);
 
 // Mount module routes
 app.use("/api/profile", profileRoutes);
+app.use("/api/upload", uploadRoutes);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/areas", areaRoutes);
+app.use("/api/recycling-centers", recyclingCenterRoutes);
+app.use("/api/operators", operatorRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
