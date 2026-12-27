@@ -10,6 +10,7 @@ import recyclingCenterRoutes from "./module/recyclingCenter/route.js";
 import operatorRoutes from "./module/operator/route.js";
 import notificationRoutes from "./module/notification/route.js";
 import requestRoutes from "./module/request/route.js";
+import paymentRoutes from "./module/payment/route.js";
 
 const app = express();
 
@@ -57,6 +58,7 @@ app.use("/api/recycling-centers", recyclingCenterRoutes);
 app.use("/api/operators", operatorRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/requests", requestRoutes);
+app.use("/api/payments", paymentRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
