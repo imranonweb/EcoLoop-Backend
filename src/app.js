@@ -11,6 +11,7 @@ import operatorRoutes from "./module/operator/route.js";
 import notificationRoutes from "./module/notification/route.js";
 import requestRoutes from "./module/request/route.js";
 import paymentRoutes from "./module/payment/route.js";
+import analyticsRoutes from "./module/analytics/route.js";
 
 const app = express();
 
@@ -59,6 +60,7 @@ app.use("/api/operators", operatorRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/requests", requestRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

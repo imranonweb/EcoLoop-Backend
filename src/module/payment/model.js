@@ -5,7 +5,6 @@ const paymentSchema = new mongoose.Schema(
     requestId: {
       type: String,
       required: true,
-      index: true,
     },
     requestNumber: {
       type: String,
