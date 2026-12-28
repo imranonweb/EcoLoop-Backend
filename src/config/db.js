@@ -1,8 +1,28 @@
 import mongoose from "mongoose";
 
 let connectionPromise = null;
+let listenersAttached = false;
+
+function attachConnectionListeners() {
+  if (listenersAttached) return;
+  listenersAttached = true;
+
+  mongoose.connection.on("disconnected", () => {
+    connectionPromise = null;
+  });
+  mongoose.connection.on("close", () => {
+    connectionPromise = null;
+  });
+  mongoose.connection.on("error", () => {
+    if (mongoose.connection.readyState !== 1) {
+      connectionPromise = null;
+    }
+  });
+}
 
 export async function connectDB() {
+  attachConnectionListeners();
+
   if (mongoose.connection.readyState === 1) {
     return mongoose.connection;
   }
@@ -16,6 +36,9 @@ export async function connectDB() {
     connectionPromise = mongoose
       .connect(process.env.MONGODB_URI, {
         dbName,
+        maxPoolSize: 10,
+        serverSelectionTimeoutMS: 15000,
+        family: 4,
       })
       .then((conn) => {
         console.log(`Successfully connected to MongoDB (${dbName})`);

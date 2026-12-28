@@ -1,23 +1,46 @@
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createRemoteJWKSet, decodeJwt, jwtVerify } from "jose";
 import { findAuthUserById, sanitizeUserDoc } from "../utils/userLookup.js";
 
-let cachedJWKS = null;
-let cachedJWKSUrl = null;
+const jwksCache = new Map();
 
-function getJWKS() {
-  const rawClientUrl = (process.env.CLIENT_URL || "http://localhost:3000")
-    .split(",")[0]
-    .trim()
-    .replace(/\/+$/, "");
+function getAllowedClientOrigins() {
+  return (process.env.CLIENT_URL || "http://localhost:3000")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+}
 
-  const jwksUrl = `${rawClientUrl}/api/auth/jwks`;
+function resolveJwksOrigin(req, token) {
+  const allowed = getAllowedClientOrigins();
 
-  if (!cachedJWKS || cachedJWKSUrl !== jwksUrl) {
-    cachedJWKS = createRemoteJWKSet(new URL(jwksUrl));
-    cachedJWKSUrl = jwksUrl;
+  // 1. Prefer JWT issuer if it matches an allowed client origin
+  try {
+    const unverified = decodeJwt(token);
+    if (typeof unverified.iss === "string") {
+      const normalizedIss = unverified.iss.trim().replace(/\/+$/, "");
+      if (allowed.includes(normalizedIss)) {
+        return normalizedIss;
+      }
+    }
+  } catch {
+    // Fall through to origin/default resolution
   }
 
-  return cachedJWKS;
+  // 2. Otherwise match request Origin header if allowed
+  const reqOrigin = req.headers.origin?.trim().replace(/\/+$/, "");
+  if (reqOrigin && allowed.includes(reqOrigin)) {
+    return reqOrigin;
+  }
+
+  return allowed[0] || "http://localhost:3000";
+}
+
+function getJWKSForOrigin(origin) {
+  const jwksUrl = `${origin}/api/auth/jwks`;
+  if (!jwksCache.has(jwksUrl)) {
+    jwksCache.set(jwksUrl, createRemoteJWKSet(new URL(jwksUrl)));
+  }
+  return jwksCache.get(jwksUrl);
 }
 
 /**
@@ -43,7 +66,8 @@ export async function verifyToken(req, res, next) {
   }
 
   try {
-    const { payload } = await jwtVerify(token, getJWKS());
+    const jwksOrigin = resolveJwksOrigin(req, token);
+    const { payload } = await jwtVerify(token, getJWKSForOrigin(jwksOrigin));
     const userId = payload.id || payload.sub;
 
     if (!userId) {

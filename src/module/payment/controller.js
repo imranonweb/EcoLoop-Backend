@@ -11,11 +11,18 @@ import {
   queryPaymentsFromDB,
 } from "./model.js";
 
-function getClientBaseUrl() {
-  return (process.env.CLIENT_URL || "http://localhost:3000")
-    .split(",")[0]
-    .trim()
-    .replace(/\/+$/, "");
+function getClientBaseUrl(req) {
+  const allowed = (process.env.CLIENT_URL || "http://localhost:3000")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+
+  const reqOrigin = req?.headers?.origin?.trim().replace(/\/+$/, "");
+  if (reqOrigin && allowed.includes(reqOrigin)) {
+    return reqOrigin;
+  }
+
+  return allowed[0] || "http://localhost:3000";
 }
 
 // 1. Customer: Create Stripe Checkout Session
@@ -81,7 +88,7 @@ export async function createCheckoutSession(req, res) {
       .join(" | ");
 
     const stripe = getStripeClient();
-    const clientUrl = getClientBaseUrl();
+    const clientUrl = getClientBaseUrl(req);
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",

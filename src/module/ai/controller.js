@@ -75,13 +75,17 @@ export async function chatWithWasteAssistant(req, res) {
       });
     }
 
-    const recentMessages = req.validatedBody.messages.slice(-12);
-    if (recentMessages[recentMessages.length - 1].role !== "user") {
+    const rawRecent = req.validatedBody.messages.slice(-12);
+    if (rawRecent[rawRecent.length - 1].role !== "user") {
       return res.status(400).json({
         success: false,
         message: "The latest message must be from the user",
       });
     }
+
+    // Ensure conversation turns sent to Gemini start cleanly with a user turn
+    const firstUserIdx = rawRecent.findIndex((m) => m.role === "user");
+    const recentMessages = firstUserIdx >= 0 ? rawRecent.slice(firstUserIdx) : rawRecent;
 
     const liveContext = await buildLivePlatformContext();
 
@@ -110,33 +114,46 @@ ${liveContext}
     }));
 
     const ai = new GoogleGenAI({ apiKey });
+    // Prioritize fast, high-availability Flash-Lite models first so EcoBot
+    // responds in ~1-2s even if an env var points to a high-demand model.
     const candidateModels = Array.from(
       new Set(
         [
-          process.env.GEMINI_MODEL,
+          "gemini-3.1-flash-lite",
           "gemini-3.5-flash-lite",
-          "gemini-3.8-flash",
-          "gemini-3.7-flash",
+          process.env.GEMINI_MODEL?.trim(),
           "gemini-3.6-flash",
+          "gemini-3.7-flash",
           "gemini-3.5-flash",
+          "gemini-3.8-flash",
         ].filter(Boolean)
       )
     );
 
+    const PER_MODEL_TIMEOUT_MS = 8500;
     let response = null;
     let lastModelError = null;
 
     for (const modelName of candidateModels) {
+      let timerId = null;
       try {
-        response = await ai.models.generateContent({
-          model: modelName,
-          contents,
-          config: {
-            systemInstruction,
-            maxOutputTokens: 700,
-            temperature: 0.4,
-          },
-        });
+        response = await Promise.race([
+          ai.models.generateContent({
+            model: modelName,
+            contents,
+            config: {
+              systemInstruction,
+              maxOutputTokens: 700,
+              temperature: 0.4,
+            },
+          }),
+          new Promise((_, reject) => {
+            timerId = setTimeout(
+              () => reject(new Error(`MODEL_TIMEOUT_${modelName}`)),
+              PER_MODEL_TIMEOUT_MS
+            );
+          }),
+        ]);
         break;
       } catch (err) {
         lastModelError = err;
@@ -145,6 +162,7 @@ ${liveContext}
           err?.status === 404 ||
           err?.status === 503 ||
           err?.status === 429 ||
+          msg.includes("MODEL_TIMEOUT_") ||
           msg.includes("404") ||
           msg.includes("503") ||
           msg.includes("429") ||
@@ -154,6 +172,8 @@ ${liveContext}
         if (!shouldFallback) {
           throw err;
         }
+      } finally {
+        if (timerId) clearTimeout(timerId);
       }
     }
 
