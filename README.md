@@ -1,75 +1,43 @@
-# EcoLoop — Backend API (`server`)
+# EcoLoop — Backend API
 
-Modular Express.js v5 + MongoDB/Mongoose REST API powering **EcoLoop**, a Smart Waste Collection & Recycling Platform supporting **Admin**, **Operator**, and **Customer** roles.
+Modular Express.js v5 and MongoDB/Mongoose REST API for **EcoLoop**, a Smart Waste Collection & Recycling Platform supporting **Admin**, **Operator**, and **Customer** roles.
+
+## Key Features
+- **Authentication & RBAC**: JWKS JWT verification (`jose`) against Better Auth with strict role and resource ownership middleware.
+- **Modular Architecture**: Clean `model` / `controller` / `route` / `validation` separation per domain module.
+- **Master Data Management**: Waste Categories, Service Areas, Recycling Centers, and Admin-managed Operator accounts with safe deactivation for referenced records.
+- **Collection Lifecycle**: End-to-end 9-state workflow (`REQUESTED` → `APPROVED` → `SCHEDULED` → `COLLECTED` → `AWAITING_PAYMENT` → `PAID` → `COMPLETED`, plus `REJECTED` / `CANCELLED`) with backend-only final fee calculation and sorting weight validation.
+- **Stripe Payments**: Server-created Checkout Sessions and idempotent `/api/payments/checkout-verify` verification with database-level duplicate-payment protection.
+- **Analytics & Aggregations**: MongoDB aggregation pipelines powering Customer, Operator, and Admin dashboards.
+- **Media & Notifications**: Cloudinary image uploads (JPG/PNG/WebP, max 5MB) and MongoDB in-app notifications.
+- **Authenticated AI Assistant**: Protected Gemini-powered `/api/ai/chat` endpoint with live waste catalog context and rate limiting.
 
 ## Tech Stack
-- **Runtime & Framework**: Node.js (ESM `"type": "module"`), Express.js v5
-- **Database**: MongoDB Atlas + Mongoose (serverless cached connection)
-- **Authentication & RBAC**: JWKS JWT verification via `jose` against Better Auth (`/api/auth/jwks`) + authoritative MongoDB active/role & resource ownership middleware
-- **Validation**: Zod request body schemas
-- **Image Hosting**: Multer (memory storage, 5MB limit, JPG/PNG/WebP) + Cloudinary v2
-- **Payments**: Stripe Checkout Sessions + idempotent server-side `/api/payments/checkout-verify`
-- **AI Assistant**: Google Gemini (`@google/genai`) with live MongoDB waste catalog context & rate limiting
+Node.js (ESM) · Express.js v5 · MongoDB & Mongoose · `jose` · Zod · Multer & Cloudinary · Stripe · `@google/genai` · ESLint
 
-## Modular Folder Structure
+## Folder Structure
 ```text
 server/
-├── server.js                  # Entry point (local listen + serverless export)
-├── vercel.json                # Vercel Node serverless configuration
-├── eslint.config.js           # Flat ESLint config
+├── server.js
+├── vercel.json
 └── src/
-    ├── app.js                 # Express app, dynamic CORS, databaseMiddleware, routes
-    ├── config/                # db.js, cloudinary.js, stripe.js
-    ├── middleware/            # databaseMiddleware, verifyToken, verifyRole, validateRequest, rateLimit, errorHandler
-    ├── utils/                 # hashPassword, userLookup, notificationHelper, requestNumber
-    ├── scripts/seed.js        # Idempotent Admin, Operator, Customer & Master Data seeder
-    └── module/
-        ├── profile/           # GET/PATCH /api/profile
-        ├── upload/            # POST /api/upload
-        ├── category/          # /api/categories (active public + Admin CRUD & safe deactivate)
-        ├── area/              # /api/areas (active public + Admin CRUD & safe deactivate)
-        ├── recyclingCenter/   # /api/recycling-centers (active + Admin CRUD)
-        ├── operator/          # /api/operators (Admin CRUD + live stats + safe deactivate)
-        ├── request/           # /api/requests (9-state lifecycle, backend final fee, sorting split)
-        ├── payment/           # /api/payments (Stripe Checkout + idempotent checkout-verify)
-        ├── analytics/         # /api/analytics (Customer, Operator & Challenge 3 Admin aggregations)
-        ├── notification/      # /api/notifications (in-app notifications)
-        └── ai/                # POST /api/ai/chat (Gemini EcoBot assistant)
+    ├── app.js
+    ├── config/          # db, cloudinary, stripe
+    ├── middleware/      # database, verifyToken, verifyRole, validateRequest, rateLimit, errorHandler
+    ├── utils/           # password hashing, lookups, notifications, request numbers
+    ├── scripts/         # seed.js
+    └── module/          # profile, upload, category, area, recyclingCenter, operator,
+                         # request, payment, analytics, notification, ai
 ```
 
-## Local Setup
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Copy `.env.example` to `.env` and fill in your credentials:
-   - `MONGODB_URI`, `MONGODB_DB_NAME=ecoloop`
-   - `CLIENT_URL=http://localhost:3000`
-   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
-   - `STRIPE_SECRET_KEY` (Stripe Test Mode key)
-   - `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.8-flash`
-3. Seed initial Admin, demo accounts, and master data:
-   ```bash
-   npm run seed
-   ```
-4. Start development server (`http://localhost:8000`):
-   ```bash
-   npm run dev
-   ```
-5. Run ESLint check:
-   ```bash
-   npm run lint
-   ```
+## Quick Start
+```bash
+npm install
+cp .env.example .env   # Fill in your environment variables
+npm run seed           # Seed initial data (optional)
+npm run dev            # Start on http://localhost:8000
+npm run lint           # Run ESLint
+```
 
-## Vercel Deployment (`EcoLoop-Backend`)
-1. Push this repository to GitHub (`https://github.com/imranonweb/EcoLoop-Backend.git`).
-2. In [Vercel Dashboard](https://vercel.com/new), import `EcoLoop-Backend`.
-3. Keep **Root Directory** as `./` (`vercel.json` is pre-configured).
-4. Add all Environment Variables from `.env` in Vercel Project Settings:
-   - `NODE_ENV=production`
-   - `MONGODB_URI` & `MONGODB_DB_NAME=ecoloop`
-   - `CLIENT_URL=https://your-frontend-domain.vercel.app` *(comma-separated origins supported, e.g. `https://your-frontend.vercel.app,http://localhost:3000`)*
-   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
-   - `STRIPE_SECRET_KEY`
-   - `GEMINI_API_KEY` & `GEMINI_MODEL=gemini-3.8-flash`
-5. Deploy and verify `GET https://your-backend-domain.vercel.app/` returns `{"success":true,"status":"healthy"}`.
+## Required Environment Variables
+See `.env.example` for the complete list (`MONGODB_URI`, `MONGODB_DB_NAME`, `CLIENT_URL`, `CLOUDINARY_*`, `STRIPE_SECRET_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`). Never commit `.env` files to version control.
