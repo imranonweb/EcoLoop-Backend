@@ -296,7 +296,7 @@ export async function getOperatorAnalyticsFromDB(operatorId) {
 export async function getAdminAnalyticsFromDB() {
   const db = getNativeDB();
 
-  const [userCounts, requestFacets, paymentFacets] = await Promise.all([
+  const [userCounts, requestFacets, paymentFacets, recentRequests] = await Promise.all([
     db
       .collection("user")
       .aggregate([
@@ -535,6 +535,11 @@ export async function getAdminAnalyticsFromDB() {
         },
       },
     ]),
+
+    CollectionRequest.find({})
+      .sort({ createdAt: -1 })
+      .limit(8)
+      .lean(),
   ]);
 
   const roleMap = new Map(userCounts.map((r) => [r._id, r.count]));
@@ -608,5 +613,6 @@ export async function getAdminAnalyticsFromDB() {
         };
       }
     ),
+    recentRequests,
   };
 }
