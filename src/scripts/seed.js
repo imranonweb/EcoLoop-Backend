@@ -67,7 +67,7 @@ async function seedInitialData() {
         description:
           "Clean household and commercial plastics sorted for pelletizing and circular remanufacturing.",
         image:
-          "https://images.unsplash.com/photo-1605600659908-0ef719419d41?auto=format&fit=crop&w=900&q=80",
+          "https://res.cloudinary.com/h8ww3zqf/image/upload/v1798478692/ecoloop/categories/s9cbotgbd4nj3hhbkrqt.jpg",
         pricePerKg: 1.5,
         examples: [
           "PET water & beverage bottles",
@@ -84,7 +84,7 @@ async function seedInitialData() {
         description:
           "Dry cardboard boxes, office paper, and newspapers pulped into recycled fiber stock.",
         image:
-          "https://images.unsplash.com/photo-1585515320310-259814833e62?auto=format&fit=crop&w=900&q=80",
+          "https://res.cloudinary.com/h8ww3zqf/image/upload/v1798478693/ecoloop/categories/ikdgsfqqiuqpcxgugibr.jpg",
         pricePerKg: 1.0,
         examples: [
           "Corrugated shipping boxes",
@@ -101,7 +101,7 @@ async function seedInitialData() {
         description:
           "Color-sorted glass jars and bottles crushed into cullet for energy-saving remelting.",
         image:
-          "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=900&q=80",
+          "https://res.cloudinary.com/h8ww3zqf/image/upload/v1798478695/ecoloop/categories/gkaanokehmqqjg1arocf.jpg",
         pricePerKg: 1.8,
         examples: [
           "Clear & amber bottles",
@@ -117,7 +117,7 @@ async function seedInitialData() {
         description:
           "Ferrous and non-ferrous scrap metals recovered for infinite closed-loop smelting.",
         image:
-          "https://images.unsplash.com/photo-1567393528677-d6adae7d4a0a?auto=format&fit=crop&w=900&q=80",
+          "https://res.cloudinary.com/h8ww3zqf/image/upload/v1798478696/ecoloop/categories/krr1jjydmve9gahmij1z.jpg",
         pricePerKg: 2.2,
         examples: [
           "Aluminum drink cans",
@@ -134,7 +134,7 @@ async function seedInitialData() {
         description:
           "Responsible dismantling of electronics to safely recover precious metals and prevent toxins.",
         image:
-          "https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=900&q=80",
+          "https://res.cloudinary.com/h8ww3zqf/image/upload/v1798478697/ecoloop/categories/mychovri3ofzijdatmva.jpg",
         pricePerKg: 3.5,
         examples: [
           "Old laptops & smartphones",
@@ -151,7 +151,7 @@ async function seedInitialData() {
         description:
           "Biodegradable kitchen and yard trimmings converted into nutrient-rich municipal compost.",
         image:
-          "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=900&q=80",
+          "https://res.cloudinary.com/h8ww3zqf/image/upload/v1798478698/ecoloop/categories/bk901ldsygfiugfkc5si.jpg",
         pricePerKg: 0.9,
         examples: [
           "Fruit & vegetable scraps",
